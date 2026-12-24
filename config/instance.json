@@ -5,5 +5,9 @@
     "SUB_DEFAULT_ISP": "CU",
     "VLESS_HOST": "1.leilaomi.ccwu.cc",
     "SUB_LANDING": "US"
+  },
+  "lsbushiwo/preferred-sub-generator": {
+    "SUB_DEFAULT_ISP": "CU",
+    "SUB_LANDING": "HKG"
   }
 }
