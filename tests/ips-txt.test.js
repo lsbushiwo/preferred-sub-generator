@@ -35,3 +35,20 @@ test("/ips.txt 无已验证节点时返回 503", async () => {
   const res = await handleIpsTxt(new Request("https://x/ips.txt"), env);
   assert.equal(res.status, 503);
 });
+
+test("/ips.txt 多地区输出且德国机房不进名单", async () => {
+  const env = envWithSnapshot();
+  env.SUB_LANDING = "HKG,TPE,SIN,US,AMS,LHR,CDG";
+  const now = new Date().toISOString();
+  env.SUB_KV = { get: async () => JSON.stringify({ updatedAt: now, CUAt: now, CU: [
+    { address: "192.0.2.10", port: 443, rtt: 120, colo: "TPE" },
+    { address: "192.0.2.11", port: 443, rtt: 180, colo: "LAX" },
+    { address: "192.0.2.12", port: 443, rtt: 90, colo: "FRA" },
+    { address: "192.0.2.13", port: 443, rtt: 250, colo: "AMS" },
+  ] }) };
+  const text = await (await handleIpsTxt(new Request("https://x/ips.txt"), env)).text();
+  assert.match(text, /台湾台北/);
+  assert.match(text, /美国洛杉矶/);
+  assert.match(text, /荷兰阿姆斯特丹/);
+  assert.doesNotMatch(text, /德国|FRA/);
+});

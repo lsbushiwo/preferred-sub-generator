@@ -8,6 +8,6 @@
   },
   "lsbushiwo/preferred-sub-generator": {
     "SUB_DEFAULT_ISP": "CU",
-    "SUB_LANDING": "HKG"
+    "SUB_LANDING": "HKG,TPE,SIN,US,AMS,LHR,MAN,CDG,MAD,MXP,WAW,ARN,VIE,ZRH,DUB,BRU,PRG"
   }
 }
