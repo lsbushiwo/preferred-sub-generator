@@ -52,3 +52,17 @@ test("/ips.txt 多地区输出且德国机房不进名单", async () => {
   assert.match(text, /荷兰阿姆斯特丹/);
   assert.doesNotMatch(text, /德国|FRA/);
 });
+
+test("/ips.txt 美国欧洲 500 内保留、501 排除", async () => {
+  const env = envWithSnapshot();
+  env.SUB_LANDING = "HKG,US,AMS";
+  const now = new Date().toISOString();
+  env.SUB_KV = { get: async () => JSON.stringify({ updatedAt: now, CUAt: now, CU: [
+    { address: "192.0.2.20", port: 443, rtt: 500, colo: "LAX" },
+    { address: "192.0.2.21", port: 443, rtt: 501, colo: "AMS" },
+    { address: "192.0.2.22", port: 443, rtt: 301, colo: "HKG" },
+  ] }) };
+  const text = await (await handleIpsTxt(new Request("https://x/ips.txt"), env)).text();
+  assert.match(text, /美国洛杉矶/);
+  assert.doesNotMatch(text, /荷兰|HK香港/);
+});

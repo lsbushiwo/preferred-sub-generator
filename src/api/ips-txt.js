@@ -1,5 +1,5 @@
 import { CN_VERIFIED_KEY, readSnapshot, SNAPSHOT_ISPS, snapshotList } from "./cn-verified.js";
-import { parseLandingColos } from "../utils/landing.js";
+import { parseLandingColos, LANDING_ALIASES } from "../utils/landing.js";
 import { formatColo } from "../utils/colo.js";
 
 // GET /ips.txt：给只支持优选 API 文本列表的面板用。
@@ -26,7 +26,8 @@ export async function handleIpsTxt(request, env) {
     const key = `${item.address}:${port}`;
     if (seen.has(key)) continue;
     const rtt = Number(item.rtt);
-    if (!Number.isFinite(rtt) || rtt > maxRtt) continue;
+    const far = LANDING_ALIASES.US.includes(colo) || LANDING_ALIASES.EU.includes(colo);
+    if (!Number.isFinite(rtt) || rtt > (far ? Math.max(maxRtt, 500) : maxRtt)) continue;
     seen.add(key);
     rows.push({ address: item.address, port, rtt, colo });
   }
