@@ -26,8 +26,7 @@ export async function handleIpsTxt(request, env) {
     const key = `${item.address}:${port}`;
     if (seen.has(key)) continue;
     const rtt = Number(item.rtt);
-    const far = LANDING_ALIASES.US.includes(colo) || LANDING_ALIASES.EU.includes(colo);
-    if (!Number.isFinite(rtt) || rtt > (far ? Math.max(maxRtt, 500) : maxRtt)) continue;
+    if (!Number.isFinite(rtt) || rtt > (colo === "HKG" ? maxRtt : Math.max(maxRtt, 1000))) continue;
     seen.add(key);
     rows.push({ address: item.address, port, rtt, colo });
   }
