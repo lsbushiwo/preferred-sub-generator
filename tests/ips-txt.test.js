@@ -11,6 +11,8 @@ function envWithSnapshot() {
       { address: "192.0.2.2", port: 443, rtt: 88.4, colo: "HKG" },
       { address: "192.0.2.1", port: 8443, rtt: 61.2, colo: "HKG" },
       { address: "192.0.2.3", port: 443, rtt: 40, colo: "NRT" },
+      { address: "192.0.2.4", port: 443, rtt: 301, colo: "HKG" },
+      { address: "192.0.2.5", port: 443, rtt: 300, colo: "HKG" },
       { address: "192.0.2.1", port: 8443, rtt: 62, colo: "HKG" },
     ],
   };
@@ -24,7 +26,7 @@ function envWithSnapshot() {
 test("/ips.txt 只输出指定运营商与落地机房并按延迟排序", async () => {
   const res = await handleIpsTxt(new Request("https://x/ips.txt"), envWithSnapshot());
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), "192.0.2.1:8443#HK香港01 61ms\n192.0.2.2:443#HK香港02 88ms\n");
+  assert.equal(await res.text(), "192.0.2.1:8443#HK香港01 61ms\n192.0.2.2:443#HK香港02 88ms\n192.0.2.5:443#HK香港03 300ms\n");
 });
 
 test("/ips.txt 无已验证节点时返回 503", async () => {

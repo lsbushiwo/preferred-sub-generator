@@ -2,7 +2,8 @@ import { CN_VERIFIED_KEY, readSnapshot, SNAPSHOT_ISPS, snapshotList } from "./cn
 
 // GET /ips.txt：给只支持优选 API 文本列表的面板用。
 // 默认按部署配置 SUB_DEFAULT_ISP / SUB_LANDING 输出国内实测名单，
-// 也可用 ?isp=CU&colo=HKG&n=10 覆盖。只输出已证明落地机房的条目。
+// 也可用 ?isp=CU&colo=HKG&n=200&max=300 覆盖。只输出已证明落地机房、
+// 且实测延迟不超过 max（默认 300ms）的条目，300 以内的全要。
 export async function handleIpsTxt(request, env) {
   const url = new URL(request.url);
   const ispParam = String(url.searchParams.get("isp") || env.SUB_DEFAULT_ISP || "CU").toUpperCase();
@@ -11,8 +12,10 @@ export async function handleIpsTxt(request, env) {
     .split(",")[0]
     .trim()
     .toUpperCase();
-  const nParam = Number.parseInt(url.searchParams.get("n") || "10", 10);
-  const limit = Number.isFinite(nParam) ? Math.min(50, Math.max(1, nParam)) : 10;
+  const nParam = Number.parseInt(url.searchParams.get("n") || "200", 10);
+  const limit = Number.isFinite(nParam) ? Math.min(200, Math.max(1, nParam)) : 200;
+  const maxParam = Number.parseFloat(url.searchParams.get("max") || "300");
+  const maxRtt = Number.isFinite(maxParam) && maxParam > 0 ? maxParam : 300;
 
   const snapshot = await readSnapshot(env.SUB_KV, CN_VERIFIED_KEY);
   const seen = new Set();
@@ -22,8 +25,10 @@ export async function handleIpsTxt(request, env) {
     const port = Number(item.port) || 443;
     const key = `${item.address}:${port}`;
     if (seen.has(key)) continue;
+    const rtt = Number(item.rtt);
+    if (!Number.isFinite(rtt) || rtt > maxRtt) continue;
     seen.add(key);
-    rows.push({ address: item.address, port, rtt: Number(item.rtt) });
+    rows.push({ address: item.address, port, rtt });
   }
   rows.sort((a, b) => a.rtt - b.rtt);
 
